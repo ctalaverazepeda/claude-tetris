@@ -281,7 +281,8 @@ kbd {
   gap: 8px;
 }
 
-.toolbar button {
+.toolbar button,
+.toolbar select {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
@@ -293,6 +294,7 @@ kbd {
   transition: border-color 0.15s;
 }
 
-.toolbar button:hover {
+.toolbar button:hover,
+.toolbar select:hover {
   border-color: var(--accent);
 }
