@@ -121,6 +121,7 @@ function ghostY() {
 
 function hardDrop() {
   const gy = ghostY();
+  current.dropPoints = (current.dropPoints ?? 0) + (gy - current.y) * 2;
   score += (gy - current.y) * 2;
   if (gy > current.y) current.rotated = false;
   current.y = gy;
@@ -132,6 +133,7 @@ function softDrop() {
     current.y++;
     current.rotated = false;
     score += 1;
+    current.dropPoints = (current.dropPoints ?? 0) + 1;
     updateHUD();
   } else {
     lockPiece();
@@ -141,6 +143,7 @@ function softDrop() {
 function lockPiece() {
   const tSpin = isTSpin(); // checked before the piece becomes part of the board
   const lockLevel = level;
+  takeSnapshot();
   const power = isPowerUp(current.type);
   const labels = [];
   if (power) {
@@ -161,6 +164,7 @@ function lockPiece() {
   score += points;
   addEffects(rows, labels, points);
   updateHUD();
+  chargeAbilities(rows.length);
   if (finishChallenge()) return;
   holdUsed = false;
   awardPieces(rows.length);
@@ -279,6 +283,7 @@ function drawPreview(context, type) {
 
 function drawNext() {
   drawPreview(nextCtx, queue[0]);
+  drawUpcoming();
 }
 
 function drawHold() {
@@ -310,8 +315,9 @@ function togglePause() {
 function loop(ts) {
   const dt = Math.min(Math.max(ts - lastTime, 0), MAX_DT);
   lastTime = ts;
-  if (!isFrozen()) dropAccum += dt;
+  if (!isFrozen()) dropAccum += dt * fallSpeedFactor();
   tickPowerUps(dt);
+  tickAbilities(dt);
   updateEffects(dt);
   tickMode(dt);
   if (gameOver) return;
@@ -346,6 +352,7 @@ function init() {
   lastTime = performance.now();
   resetQueue();
   resetPowerUps();
+  resetAbilities();
   spawn();
   drawHold();
   updateHUD();
@@ -356,6 +363,7 @@ function init() {
 
 document.addEventListener('keydown', e => {
   if (inMenu) return;
+  if (picker) { handlePickerKey(e); return; }
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -387,6 +395,9 @@ document.addEventListener('keydown', e => {
     case 'ShiftRight':
       // leave browser shortcuts such as Ctrl/Cmd+C alone
       if (!e.repeat && !e.ctrlKey && !e.metaKey) holdPiece();
+      break;
+    case 'KeyE':
+      if (!e.repeat && !e.ctrlKey && !e.metaKey) openPicker();
       break;
   }
   updateHUD();

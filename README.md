@@ -47,6 +47,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Menú de inicio** con modo Clásico, modo **Extra** y cinco **desafíos**.
 - **Piezas especiales** (solo en Extra): `+`, `U`, `Y` y `3×3` hueca aparecen de vez en cuando (10 %); un Tetris premia con una pieza `1×1`.
 - **Power-ups** (solo en Extra): cada 5 líneas llega una pieza especial de 1×1.
+- **Habilidades** (solo en Extra): las líneas cargan una barra de energía que se gasta en una de cuatro ayudas.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
@@ -94,6 +95,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 | `C` o `Shift` | Reservar / intercambiar pieza |
+| `E`       | Usar habilidad (modo Extra, barra llena) |
 
 ---
 
@@ -120,6 +122,17 @@ Aparecen en el modo Extra cada 5 líneas. Se mueven como una pieza de 1×1 y act
 | 🎨 Tinte | Convierte en comodines todos los bloques del color que tiene debajo; una fila con comodín se limpia aunque le falte un hueco |
 | ⬇ Gravedad | Compacta los huecos de cada columna |
 | ❄ Congelar | Detiene la caída automática 5 s |
+
+---
+
+## Habilidades
+
+En el modo Extra cada línea suma un 10 % de energía. Con la barra llena, `E` pausa el juego y permite elegir (teclas `1`–`4`, `Esc` cierra sin gastar):
+
+1. **Ver 5 piezas** durante las próximas 10 colocaciones.
+2. **Cambiar pieza**: sustituye la actual por una de las 7 estándar.
+3. **Ralentizar**: la caída es 2,5 veces más lenta durante 10 s.
+4. **Deshacer** la última colocación.
 
 ---
 
@@ -219,6 +232,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── game.js         # Núcleo: tablero, bucle y controles
 ├── pieces.js       # Piezas, colores y cola de siguientes
 ├── powerups.js     # Power-ups del modo Extra
+├── abilities.js    # Energía y habilidades del modo Extra
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos

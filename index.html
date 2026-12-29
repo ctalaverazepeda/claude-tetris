@@ -31,6 +31,15 @@
           <span class="label">POWER-UP</span>
           <p id="powerup-status"></p>
         </div>
+        <div id="energy" class="panel-section hidden">
+          <span class="label">ENERGÍA</span>
+          <div class="energy-bar"><div id="energy-fill"></div></div>
+          <p id="energy-status"></p>
+        </div>
+        <div id="upcoming" class="panel-section hidden">
+          <span class="label">SIGUIENTES</span>
+          <canvas id="upcoming-canvas" width="160" height="160"></canvas>
+        </div>
         <div id="challenge" class="panel-section hidden">
           <span class="label">DESAFÍO</span>
           <p id="challenge-name"></p>
@@ -67,6 +76,7 @@
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>C</kbd><kbd>Shift</kbd> reservar</li>
+            <li><kbd>E</kbd> habilidad</li>
             <li><kbd>P</kbd> pausa</li>
           </ul>
         </div>
@@ -82,6 +92,7 @@
           <span class="label">DESAFÍOS</span>
           <div id="challenge-list" class="menu"></div>
         </div>
+        <div id="picker" class="menu hidden"></div>
         <div id="overlay-actions" class="overlay-actions">
           <button id="restart-btn" type="button">Reiniciar</button>
           <button id="menu-btn" type="button">Menú</button>
@@ -96,6 +107,7 @@
   <script src="scoring.js"></script>
   <script src="effects.js"></script>
   <script src="modes.js"></script>
+  <script src="abilities.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

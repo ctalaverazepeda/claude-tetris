@@ -119,7 +119,8 @@ body {
 }
 
 #next-canvas,
-#hold-canvas {
+#hold-canvas,
+#upcoming-canvas {
   display: block;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -232,6 +233,11 @@ kbd {
   background: var(--accent-hover);
 }
 
+.menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .menu small {
   display: block;
   font-size: 11px;
@@ -245,8 +251,22 @@ kbd {
   color: var(--muted);
 }
 
+.energy-bar {
+  height: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#energy-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
 #challenge-status,
-#powerup-status {
+#powerup-status,
+#energy-status {
   font-size: 13px;
   font-weight: 700;
   color: var(--accent);
