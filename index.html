@@ -14,7 +14,10 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Cambiar a modo claro">☀ Claro</button>
+  <div class="toolbar">
+    <button id="sound-toggle" type="button">♪ Sonido: sí</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Cambiar a modo claro">☀ Claro</button>
+  </div>
   <div class="wrapper">
     <h1 class="game-title">TETRIS</h1>
     <div class="game-area">
@@ -71,6 +74,8 @@
     </div>
   </div>
 
+  <script src="scoring.js"></script>
+  <script src="effects.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -41,6 +41,9 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Hold**: reserva la pieza actual para usarla más tarde, una vez por pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
+- **Combos**: limpiar líneas con piezas consecutivas multiplica los puntos (x2, x3, x4…).
+- **Bonus** por T-spin, Tetris o T-spin encadenados (_back-to-back_) y tablero limpio (_Perfect Clear_).
+- **Efectos** visuales y sonoros, con botón para silenciar (se guarda en `localStorage`).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
@@ -93,7 +96,7 @@ Después abre `http://localhost:8000` en el navegador.
 
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone de estos archivos que cooperan:
 
 ### 1. `index.html`
 
@@ -118,9 +121,25 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
-- **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
+- **Puntuación**: el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila; las líneas se puntúan en `scoring.js`.
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
+
+### 4. `scoring.js`
+
+Calcula los puntos de cada pieza fijada, siempre multiplicados por el nivel:
+
+| Jugada | Puntos |
+| --- | --- |
+| 1 / 2 / 3 / 4 líneas | 100 / 300 / 500 / 800 |
+| T-spin con 0 / 1 / 2 / 3 líneas | 400 / 800 / 1200 / 1600 |
+| Combo | puntos de líneas × número de limpiezas seguidas |
+| Back-to-back | × 1,5 |
+| Tablero limpio con 1 / 2 / 3 / 4 líneas | + 800 / 1200 / 1800 / 2000 |
+
+### 5. `effects.js`
+
+Destello de las filas limpiadas, textos de bonus sobre el tablero y sonidos generados con Web Audio.
 
 ### Flujo del juego
 
@@ -162,7 +181,9 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── game.js         # Núcleo: tablero, piezas, bucle y controles
+├── scoring.js      # Puntuación, combos y bonus
+├── effects.js      # Efectos visuales y sonido
 └── README.md
 ```
 
@@ -170,7 +191,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 
 ## Personalización
 
-Algunos parámetros fáciles de tunear en `game.js`:
+Algunos parámetros fáciles de tunear en `game.js` (`LINE_SCORES` está en `scoring.js`):
 
 | Constante      | Significado                              | Por defecto           |
 | -------------- | ---------------------------------------- | --------------------- |

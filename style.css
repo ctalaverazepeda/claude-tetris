@@ -211,11 +211,16 @@ kbd {
   background: var(--accent-hover);
 }
 
-/* ---- Toggle de tema ---- */
-.theme-toggle {
+/* ---- Toolbar (sound and theme) ---- */
+.toolbar {
   position: fixed;
   top: 16px;
   right: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.toolbar button {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
@@ -227,6 +232,6 @@ kbd {
   transition: border-color 0.15s;
 }
 
-.theme-toggle:hover {
+.toolbar button:hover {
   border-color: var(--accent);
 }

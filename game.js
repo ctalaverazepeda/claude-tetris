@@ -26,8 +26,6 @@ const PIECES = [
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
 ];
 
-const LINE_SCORES = [0, 100, 300, 500, 800];
-
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -90,6 +88,7 @@ function tryRotate() {
     if (!collide(rotated, current.x + kick, current.y)) {
       current.shape = rotated;
       current.x += kick;
+      current.rotated = true;
       return;
     }
   }
@@ -102,23 +101,31 @@ function merge() {
         board[current.y + r][current.x + c] = current.shape[r][c];
 }
 
+// A T piece locked right after a rotation with 3 of its 4 box corners filled (walls count).
+function isTSpin() {
+  if (current.type !== 3 || !current.rotated) return false;
+  const corners = [[0, 0], [2, 0], [0, 2], [2, 2]];
+  return corners.filter(([dx, dy]) => collide([[1]], current.x + dx, current.y + dy)).length >= 3;
+}
+
+// Removes full rows and returns their positions before removal.
 function clearLines() {
-  let cleared = 0;
+  const rows = [];
   for (let r = ROWS - 1; r >= 0; r--) {
     if (board[r].every(v => v !== 0)) {
+      const originalRow = r - rows.length;
       board.splice(r, 1);
       board.unshift(new Array(COLS).fill(0));
-      cleared++;
+      rows.push(originalRow);
       r++;
     }
   }
-  if (cleared) {
-    lines += cleared;
-    score += (LINE_SCORES[cleared] || 0) * level;
+  if (rows.length) {
+    lines += rows.length;
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
-    updateHUD();
   }
+  return rows;
 }
 
 function ghostY() {
@@ -130,6 +137,7 @@ function ghostY() {
 function hardDrop() {
   const gy = ghostY();
   score += (gy - current.y) * 2;
+  if (gy > current.y) current.rotated = false;
   current.y = gy;
   lockPiece();
 }
@@ -137,6 +145,7 @@ function hardDrop() {
 function softDrop() {
   if (!collide(current.shape, current.x, current.y + 1)) {
     current.y++;
+    current.rotated = false;
     score += 1;
     updateHUD();
   } else {
@@ -145,8 +154,15 @@ function softDrop() {
 }
 
 function lockPiece() {
+  const tSpin = isTSpin(); // checked before the piece becomes part of the board
+  const lockLevel = level;
   merge();
-  clearLines();
+  const rows = clearLines();
+  const perfect = rows.length > 0 && board.every(row => row.every(v => v === 0));
+  const { points, labels } = scoreLock(rows.length, tSpin, perfect, lockLevel);
+  score += points;
+  addEffects(rows, labels, points);
+  updateHUD();
   holdUsed = false;
   spawn();
   drawHold();
@@ -235,6 +251,8 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK);
+
+  drawEffects();
 }
 
 // Draws a piece type centred on a 4×4 side canvas; an empty type just clears it.
@@ -286,10 +304,12 @@ function loop(ts) {
   const dt = ts - lastTime;
   lastTime = ts;
   dropAccum += dt;
+  updateEffects(dt);
   if (dropAccum >= dropInterval) {
     dropAccum = 0;
     if (!collide(current.shape, current.x, current.y + 1)) {
       current.y++;
+      current.rotated = false;
     } else {
       lockPiece();
       if (gameOver) return; // don't schedule another frame
@@ -310,6 +330,8 @@ function init() {
   dropAccum = 0;
   holdType = null;
   holdUsed = false;
+  resetScoring();
+  resetEffects();
   lastTime = performance.now();
   next = randomPiece();
   spawn();
@@ -325,10 +347,16 @@ document.addEventListener('keydown', e => {
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
-      if (!collide(current.shape, current.x - 1, current.y)) current.x--;
+      if (!collide(current.shape, current.x - 1, current.y)) {
+        current.x--;
+        current.rotated = false;
+      }
       break;
     case 'ArrowRight':
-      if (!collide(current.shape, current.x + 1, current.y)) current.x++;
+      if (!collide(current.shape, current.x + 1, current.y)) {
+        current.x++;
+        current.rotated = false;
+      }
       break;
     case 'ArrowDown':
       softDrop();
