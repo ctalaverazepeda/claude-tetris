@@ -3,6 +3,8 @@
 const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
+const GARBAGE = 13; // cell index of garbage and fixed blocks
+const MAX_DT = 100; // a hidden tab must not consume challenge time
 
 const COLORS = [
   null,
@@ -14,6 +16,7 @@ const COLORS = [
   '#90caf9', // J - pale blue
   '#ffb74d', // L - orange
 ];
+COLORS[GARBAGE] = '#8d93a5';
 
 const PIECES = [
   null,
@@ -82,7 +85,8 @@ function rotateCW(shape) {
 }
 
 function tryRotate() {
-  const rotated = rotateCW(current.shape);
+  let rotated = rotateCW(current.shape);
+  if (rotationReversed()) rotated = rotateCW(rotateCW(rotated)); // counter-clockwise
   const kicks = [0, -1, 1, -2, 2];
   for (const kick of kicks) {
     if (!collide(rotated, current.x + kick, current.y)) {
@@ -94,11 +98,21 @@ function tryRotate() {
   }
 }
 
+// Returns false if part of the piece stayed above the board (possible after rising garbage).
 function merge() {
+  let inside = true;
   for (let r = 0; r < current.shape.length; r++)
-    for (let c = 0; c < current.shape[r].length; c++)
-      if (current.shape[r][c])
-        board[current.y + r][current.x + c] = current.shape[r][c];
+    for (let c = 0; c < current.shape[r].length; c++) {
+      if (!current.shape[r][c]) continue;
+      const row = board[current.y + r];
+      if (!row) {
+        inside = false;
+        continue;
+      }
+      row[current.x + c] = current.shape[r][c];
+      rememberLocked(row, current.x + c);
+    }
+  return inside;
 }
 
 // A T piece locked right after a rotation with 3 of its 4 box corners filled (walls count).
@@ -122,10 +136,14 @@ function clearLines() {
   }
   if (rows.length) {
     lines += rows.length;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = startLevel() + Math.floor(lines / 10);
+    dropInterval = dropSpeed(level);
   }
   return rows;
+}
+
+function dropSpeed(atLevel) {
+  return Math.max(100, 1000 - (atLevel - 1) * 90);
 }
 
 function ghostY() {
@@ -156,13 +174,17 @@ function softDrop() {
 function lockPiece() {
   const tSpin = isTSpin(); // checked before the piece becomes part of the board
   const lockLevel = level;
-  merge();
+  if (!merge()) {
+    endGame();
+    return;
+  }
   const rows = clearLines();
   const perfect = rows.length > 0 && board.every(row => row.every(v => v === 0));
   const { points, labels } = scoreLock(rows.length, tSpin, perfect, lockLevel);
   score += points;
   addEffects(rows, labels, points);
   updateHUD();
+  if (finishChallenge()) return;
   holdUsed = false;
   spawn();
   drawHold();
@@ -235,7 +257,7 @@ function draw() {
   // board
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++)
-      drawBlock(ctx, c, r, board[r][c], BLOCK);
+      drawBlock(ctx, c, r, board[r][c], BLOCK, boardAlpha(board[r], c));
 
   // on game over the spawned piece overlaps the stack, so show the board only
   if (gameOver) return;
@@ -277,34 +299,34 @@ function drawHold() {
   holdCanvas.classList.toggle('locked', holdUsed);
 }
 
-function endGame() {
+function endGame(won = false) {
   gameOver = true;
   cancelAnimationFrame(animId);
   draw();
-  overlayTitle.textContent = 'GAME OVER';
-  overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
-  overlay.classList.remove('hidden');
+  const name = challenge ? `${challenge.name} · ` : '';
+  showOverlay(won ? '¡COMPLETADO!' : 'GAME OVER', `${name}Puntuación: ${score.toLocaleString()}`, { won });
 }
 
 function togglePause() {
-  if (gameOver) return;
+  if (gameOver || inMenu) return;
   paused = !paused;
   if (!paused) {
+    overlay.classList.add('hidden');
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    showOverlay('PAUSA', '');
   }
 }
 
 function loop(ts) {
-  const dt = ts - lastTime;
+  const dt = Math.min(Math.max(ts - lastTime, 0), MAX_DT);
   lastTime = ts;
   dropAccum += dt;
   updateEffects(dt);
+  tickMode(dt);
+  if (gameOver) return;
   if (dropAccum >= dropInterval) {
     dropAccum = 0;
     if (!collide(current.shape, current.x, current.y + 1)) {
@@ -323,15 +345,16 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = startLevel();
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = dropSpeed(level);
   dropAccum = 0;
   holdType = null;
   holdUsed = false;
   resetScoring();
   resetEffects();
+  setupMode();
   lastTime = performance.now();
   next = randomPiece();
   spawn();
@@ -343,6 +366,7 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  if (inMenu) return;
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -402,4 +426,4 @@ themeBtn.addEventListener('click', () => {
 
 applyTheme(document.documentElement.getAttribute('data-theme'), false);
 
-init();
+showMenu();

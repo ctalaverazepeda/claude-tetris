@@ -44,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Combos**: limpiar líneas con piezas consecutivas multiplica los puntos (x2, x3, x4…).
 - **Bonus** por T-spin, Tetris o T-spin encadenados (_back-to-back_) y tablero limpio (_Perfect Clear_).
 - **Efectos** visuales y sonoros, con botón para silenciar (se guarda en `localStorage`).
+- **Menú de inicio** con modo Clásico y cinco **desafíos**.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
@@ -94,6 +95,18 @@ Después abre `http://localhost:8000` en el navegador.
 
 ---
 
+## Desafíos
+
+| Desafío | Regla | Se gana al |
+| --- | --- | --- |
+| Sprint | Límite de 2 minutos | Limpiar 40 líneas |
+| Basura | Cada 10 s sube una fila con un hueco | Sobrevivir 2 minutos |
+| Bloques fijos | El tablero empieza con bloques grises | Eliminar todos los grises |
+| Invisible | Los bloques fijados desaparecen a los 0,5 s | Limpiar 20 líneas |
+| Inversa | Empieza en nivel 4; desde el 5 el giro se invierte | Limpiar 30 líneas |
+
+---
+
 ## Cómo funciona
 
 El juego se compone de estos archivos que cooperan:
@@ -105,7 +118,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel izquierdo con la pieza reservada (`HOLD`).
 - Un panel derecho con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay para el menú de inicio y los estados **PAUSA**, **GAME OVER** y **¡COMPLETADO!**.
 
 ### 2. `style.css`
 
@@ -141,9 +154,15 @@ Calcula los puntos de cada pieza fijada, siempre multiplicados por el nivel:
 
 Destello de las filas limpiadas, textos de bonus sobre el tablero y sonidos generados con Web Audio.
 
+### 6. `modes.js`
+
+Menú de inicio, datos de cada desafío y sus temporizadores, que avanzan desde el bucle y se detienen en pausa.
+
 ### Flujo del juego
 
 ```
+showMenu() → startGame() → init()
+
 init()
   ├─ createBoard()                  → matriz vacía
   ├─ next = randomPiece()
@@ -184,6 +203,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── game.js         # Núcleo: tablero, piezas, bucle y controles
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
+├── modes.js        # Menú y desafíos
 └── README.md
 ```
 

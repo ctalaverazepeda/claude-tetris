@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `effects.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
+Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `effects.js`, `modes.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
 
 ## Commands
 
@@ -15,10 +15,11 @@ There is no build, lint or test tooling. Changes are verified by playing the gam
 
 ## Architecture
 
-Classic scripts (not modules) sharing global scope. `game.js` holds the core, is loaded last and starts the app with `init()`. Feature files load before it and must only read its constants inside functions.
+Classic scripts (not modules) sharing global scope. `game.js` holds the core, is loaded last and starts the app with `showMenu()`; `init()` starts a game. Feature files load before it and must only read its constants inside functions.
 
 - `scoring.js`: `scoreLock()` owns line points, combo, T-spin, back-to-back and Perfect Clear.
 - `effects.js`: row flash, popups (timed by `updateEffects(dt)` from `loop()`) and Web Audio sounds.
+- `modes.js`: start menu, overlay and challenge objects (`setup`, `tick`, `isWon`, `isLost`, `status`). Timers accumulate in `tickMode(dt)`; never use `setTimeout`.
 
 - **Color index is the shared key.** A piece type (1-7) indexes both `PIECES` and `COLORS`, and the same number fills the cells of the piece matrix and of `board` (`0` = empty). Adding or changing a piece means keeping all of these aligned.
 - **Collision is the single rule check.** Movement, rotation (with horizontal wall kicks in `tryRotate`), gravity, ghost piece and game-over detection all go through `collide(shape, x, y)`.
@@ -32,5 +33,5 @@ Classic scripts (not modules) sharing global scope. `game.js` holds the core, is
 
 - `COLS`, `ROWS` and `BLOCK` must match the `width`/`height` of `<canvas id="board">` in `index.html` (`COLS × BLOCK` by `ROWS × BLOCK`).
 - `drawPreview()` uses its own cell size (30) and a 4×4 grid, matching the 120×120 `#next-canvas` and `#hold-canvas`.
-- The drop speed formula is in `clearLines()`; the initial `dropInterval` is set in `init()`.
+- The drop speed formula is in `dropSpeed()`.
 - Controls are listed in three places: the `keydown` handler, the side panel in `index.html` and `README.md`.

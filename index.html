@@ -27,6 +27,11 @@
           <span class="label">HOLD</span>
           <canvas id="hold-canvas" width="120" height="120"></canvas>
         </div>
+        <div id="challenge" class="panel-section hidden">
+          <span class="label">DESAFÍO</span>
+          <p id="challenge-name"></p>
+          <p id="challenge-status"></p>
+        </div>
       </aside>
 
       <canvas id="board" width="300" height="600"></canvas>
@@ -68,7 +73,15 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
-        <button id="restart-btn">Reiniciar</button>
+        <div id="menu" class="menu hidden">
+          <div id="mode-list" class="menu"></div>
+          <span class="label">DESAFÍOS</span>
+          <div id="challenge-list" class="menu"></div>
+        </div>
+        <div id="overlay-actions" class="overlay-actions">
+          <button id="restart-btn" type="button">Reiniciar</button>
+          <button id="menu-btn" type="button">Menú</button>
+        </div>
       </div>
     </div>
     </div>
@@ -76,6 +89,7 @@
 
   <script src="scoring.js"></script>
   <script src="effects.js"></script>
+  <script src="modes.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
