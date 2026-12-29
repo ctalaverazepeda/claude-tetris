@@ -71,7 +71,7 @@ function clock(ms) {
 }
 
 function startLevel() {
-  return challenge?.startLevel ?? 1;
+  return challenge ? challenge.startLevel ?? 1 : chosenLevel;
 }
 
 function rotationReversed() {
@@ -142,13 +142,14 @@ function boardAlpha(row, col) {
   return Math.max(0, Math.min(1, 1 - (elapsed - cell.at - INVISIBLE_DELAY) / INVISIBLE_FADE));
 }
 
-function showOverlay(title, text, { menu = false, won = false, picker = false } = {}) {
+function showOverlay(title, text, { menu = false, won = false, picker = false, pause = false } = {}) {
   overlayTitle.textContent = title;
   overlayTitle.classList.toggle('accent', menu || won || picker);
   overlayScore.textContent = text;
   menuEl.classList.toggle('hidden', !menu);
   pickerEl.classList.toggle('hidden', !picker);
   actionsEl.classList.toggle('hidden', menu || picker);
+  setPauseView(pause ? 'main' : null);
   overlay.classList.remove('hidden');
 }
 

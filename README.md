@@ -49,7 +49,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Power-ups** (solo en Extra): cada 5 líneas llega una pieza especial de 1×1.
 - **Habilidades** (solo en Extra): las líneas cargan una barra de energía que se gasta en una de cuatro ayudas.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** (reanudar, reiniciar, ver controles y elegir el nivel inicial) y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
 
 ---
@@ -93,9 +93,21 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` o `Esc` | Pausar / reanudar               |
 | `C` o `Shift` | Reservar / intercambiar pieza |
 | `E`       | Usar habilidad (modo Extra, barra llena) |
+
+Mientras el juego está en pausa ninguna tecla mueve la pieza, y una tecla mantenida durante la pausa no actúa al volver hasta que se suelta.
+
+---
+
+## Menú de pausa
+
+- **Reanudar**: vuelve a la partida.
+- **Reiniciar**: empieza una partida nueva del mismo modo sin recargar la página.
+- **Ver controles**: muestra la lista de teclas; **Volver** o `Esc` regresan al menú.
+- **Nivel inicial**: del 1 al 10, para la próxima partida Clásica o Extra (los desafíos usan su propio nivel). No se guarda al recargar la página.
+- **Menú**: vuelve al menú de inicio.
 
 ---
 
@@ -147,7 +159,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel izquierdo con la pieza reservada (`HOLD`).
 - Un panel derecho con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para el menú de inicio y los estados **PAUSA**, **GAME OVER** y **¡COMPLETADO!**.
+- Un overlay para el menú de inicio, el menú de pausa y los estados **PAUSA**, **GAME OVER** y **¡COMPLETADO!**.
 
 ### 2. `style.css`
 
@@ -186,6 +198,10 @@ Destello de las filas limpiadas, textos de bonus sobre el tablero y sonidos gene
 ### 6. `modes.js`
 
 Menú de inicio, datos de cada desafío y sus temporizadores, que avanzan desde el bucle y se detienen en pausa.
+
+### 7. `pause.js`
+
+Menú de pausa: vista de controles, selector de nivel inicial y bloqueo de las teclas mantenidas durante la pausa.
 
 ### Flujo del juego
 
@@ -236,6 +252,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos
+├── pause.js        # Menú de pausa
 └── README.md
 ```
 

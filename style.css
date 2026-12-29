@@ -245,6 +245,34 @@ kbd {
   letter-spacing: 0;
 }
 
+/* ---- Pause menu ---- */
+.level-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.level-select select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: inherit;
+}
+
+#start-level-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#pause-controls ul {
+  align-self: center;
+}
+
 /* ---- Challenge HUD ---- */
 #challenge-name {
   font-size: 12px;
