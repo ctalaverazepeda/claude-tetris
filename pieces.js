@@ -23,7 +23,16 @@ const COLORS = [
   '#5c6bc0', // single - indigo
   '#ad1457', // hollow 3×3 - crimson
   '#8d93a5', // garbage and fixed blocks - gray
+  '#00897b', // wildcard - teal
+  '#546e7a', // bomb
+  '#546e7a', // lightning
+  '#546e7a', // tint
+  '#546e7a', // gravity
+  '#546e7a', // freeze
 ];
+
+// Drawn on top of the cell colour.
+const BLOCK_ICONS = { 14: '★', 15: '💣', 16: '⚡', 17: '🎨', 18: '⬇', 19: '❄' };
 
 const PIECES = [
   null,
@@ -39,6 +48,9 @@ const PIECES = [
   [[0,0,0,0],[10,10,10,10],[0,10,0,0],[0,0,0,0]], // Y
   [[11]],                                          // single
   [[12,12,12],[12,0,12],[12,12,12]],              // hollow 3×3
+  null,                                            // garbage, no piece
+  null,                                            // wildcard, no piece
+  [[15]], [[16]], [[17]], [[18]], [[19]],          // power-ups
 ];
 
 let queue = [];

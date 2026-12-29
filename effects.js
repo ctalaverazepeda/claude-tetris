@@ -21,7 +21,8 @@ function addEffects(rows, labels, points) {
     flashRows = rows;
     flashAge = 0;
   }
-  if (labels.length) popup = { texts: [...labels, `+${points.toLocaleString()}`], age: 0 };
+  const texts = points ? [...labels, `+${points.toLocaleString()}`] : labels;
+  if (labels.length) popup = { texts, age: 0 };
   if (rows.length || labels.length) playClearSound(rows.length, labels.length);
 }
 

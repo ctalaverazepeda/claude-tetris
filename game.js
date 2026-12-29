@@ -93,7 +93,7 @@ function isTSpin() {
 function clearLines() {
   const rows = [];
   for (let r = ROWS - 1; r >= 0; r--) {
-    if (board[r].every(v => v !== 0)) {
+    if (isRowComplete(board[r])) {
       const originalRow = r - rows.length;
       board.splice(r, 1);
       board.unshift(new Array(COLS).fill(0));
@@ -141,19 +141,30 @@ function softDrop() {
 function lockPiece() {
   const tSpin = isTSpin(); // checked before the piece becomes part of the board
   const lockLevel = level;
-  if (!merge()) {
+  const power = isPowerUp(current.type);
+  const labels = [];
+  if (power) {
+    labels.push(applyPowerUp(current.type, current.x, current.y));
+  } else if (!merge()) {
     endGame();
     return;
   }
   const rows = clearLines();
-  const perfect = rows.length > 0 && board.every(row => row.every(v => v === 0));
-  const { points, labels } = scoreLock(rows.length, tSpin, perfect, lockLevel);
+  let points = 0;
+  // a power-up that clears nothing must not break the combo
+  if (!power || rows.length) {
+    const perfect = rows.length > 0 && board.every(row => row.every(v => v === 0));
+    const result = scoreLock(rows.length, tSpin, perfect, lockLevel);
+    points = result.points;
+    labels.push(...result.labels);
+  }
   score += points;
   addEffects(rows, labels, points);
   updateHUD();
   if (finishChallenge()) return;
   holdUsed = false;
   awardPieces(rows.length);
+  awardPowerUps(rows.length);
   spawn();
   drawHold();
 }
@@ -197,6 +208,15 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  if (BLOCK_ICONS[colorIndex]) {
+    context.save();
+    context.fillStyle = '#fff';
+    context.font = `${size * 0.6}px system-ui, sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(BLOCK_ICONS[colorIndex], x * size + size / 2, y * size + size / 2 + 1);
+    context.restore();
+  }
   context.globalAlpha = 1;
 }
 
@@ -290,7 +310,8 @@ function togglePause() {
 function loop(ts) {
   const dt = Math.min(Math.max(ts - lastTime, 0), MAX_DT);
   lastTime = ts;
-  dropAccum += dt;
+  if (!isFrozen()) dropAccum += dt;
+  tickPowerUps(dt);
   updateEffects(dt);
   tickMode(dt);
   if (gameOver) return;
@@ -324,6 +345,7 @@ function init() {
   setupMode();
   lastTime = performance.now();
   resetQueue();
+  resetPowerUps();
   spawn();
   drawHold();
   updateHUD();

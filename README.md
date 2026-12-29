@@ -46,6 +46,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Efectos** visuales y sonoros, con botón para silenciar (se guarda en `localStorage`).
 - **Menú de inicio** con modo Clásico, modo **Extra** y cinco **desafíos**.
 - **Piezas especiales** (solo en Extra): `+`, `U`, `Y` y `3×3` hueca aparecen de vez en cuando (10 %); un Tetris premia con una pieza `1×1`.
+- **Power-ups** (solo en Extra): cada 5 líneas llega una pieza especial de 1×1.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
@@ -108,6 +109,20 @@ Después abre `http://localhost:8000` en el navegador.
 
 ---
 
+## Power-ups
+
+Aparecen en el modo Extra cada 5 líneas. Se mueven como una pieza de 1×1 y actúan al aterrizar:
+
+| Power-up | Efecto |
+| --- | --- |
+| 💣 Bomba | Destruye el área 3×3 que la rodea |
+| ⚡ Rayo | Vacía su fila y su columna |
+| 🎨 Tinte | Convierte en comodines todos los bloques del color que tiene debajo; una fila con comodín se limpia aunque le falte un hueco |
+| ⬇ Gravedad | Compacta los huecos de cada columna |
+| ❄ Congelar | Detiene la caída automática 5 s |
+
+---
+
 ## Cómo funciona
 
 El juego se compone de estos archivos que cooperan:
@@ -129,7 +144,7 @@ Aporta el aspecto visual con estética _dark / retro arcade_: fondo oscuro, tipo
 
 Contiene toda la lógica del juego. A grandes rasgos:
 
-- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–13) que identifica la pieza o el bloque.
+- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–19) que identifica la pieza o el bloque.
 - **Piezas**: definidas como matrices cuadradas. Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
 - **Detección de colisiones** (`collide`): comprueba que ninguna celda de la pieza salga del tablero ni se solape con bloques ya fijados.
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
@@ -203,6 +218,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── style.css       # Estilos del juego (dark theme)
 ├── game.js         # Núcleo: tablero, bucle y controles
 ├── pieces.js       # Piezas, colores y cola de siguientes
+├── powerups.js     # Power-ups del modo Extra
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos
@@ -220,7 +236,7 @@ Algunos parámetros fáciles de tunear en `game.js` (`COLORS` está en `pieces.j
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 13 colores            |
+| `COLORS`       | Paleta de colores por tipo de pieza      | 19 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

@@ -245,7 +245,8 @@ kbd {
   color: var(--muted);
 }
 
-#challenge-status {
+#challenge-status,
+#powerup-status {
   font-size: 13px;
   font-weight: 700;
   color: var(--accent);
