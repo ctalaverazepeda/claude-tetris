@@ -6,10 +6,11 @@ const TSPIN_SCORES = [400, 800, 1200, 1600];
 const PERFECT_SCORES = [0, 800, 1200, 1800, 2000];
 const B2B_MULTIPLIER = 1.5;
 
-let combo, backToBack;
+let combo, maxCombo, backToBack;
 
 function resetScoring() {
   combo = 0;
+  maxCombo = 0;
   backToBack = false;
 }
 
@@ -26,6 +27,7 @@ function scoreLock(cleared, tSpin, perfect, level) {
   }
 
   combo++;
+  maxCombo = Math.max(maxCombo, combo);
   points *= combo;
   if (combo > 1) labels.push(`COMBO x${combo}`);
 

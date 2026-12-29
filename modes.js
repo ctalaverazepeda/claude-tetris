@@ -142,13 +142,14 @@ function boardAlpha(row, col) {
   return Math.max(0, Math.min(1, 1 - (elapsed - cell.at - INVISIBLE_DELAY) / INVISIBLE_FADE));
 }
 
-function showOverlay(title, text, { menu = false, won = false, picker = false } = {}) {
+function showOverlay(title, text, { menu = false, won = false, picker = false, finished = false } = {}) {
   overlayTitle.textContent = title;
   overlayTitle.classList.toggle('accent', menu || won || picker);
   overlayScore.textContent = text;
   menuEl.classList.toggle('hidden', !menu);
   pickerEl.classList.toggle('hidden', !picker);
   actionsEl.classList.toggle('hidden', menu || picker);
+  showRecords(menu || finished, finished);
   overlay.classList.remove('hidden');
 }
 

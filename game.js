@@ -295,8 +295,10 @@ function endGame(won = false) {
   gameOver = true;
   cancelAnimationFrame(animId);
   draw();
+  const modeName = challenge?.name ?? (mode === 'extra' ? 'Extra' : 'Clásico');
+  recordGame({ score, lines, combo: maxCombo, modeName });
   const name = challenge ? `${challenge.name} · ` : '';
-  showOverlay(won ? '¡COMPLETADO!' : 'GAME OVER', `${name}Puntuación: ${score.toLocaleString()}`, { won });
+  showOverlay(won ? '¡COMPLETADO!' : 'GAME OVER', `${name}Puntuación: ${score.toLocaleString()}`, { won, finished: true });
 }
 
 function togglePause() {
