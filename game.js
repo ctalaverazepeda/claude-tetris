@@ -22,7 +22,7 @@ const themeBtn = document.getElementById('theme-toggle');
 
 let gridColor = '#22222e';
 
-let board, current, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, baseLevel;
 let holdType, holdUsed;
 
 function createBoard() {
@@ -103,7 +103,7 @@ function clearLines() {
   }
   if (rows.length) {
     lines += rows.length;
-    level = startLevel() + Math.floor(lines / 10);
+    level = baseLevel + Math.floor(lines / 10);
     dropInterval = dropSpeed(level);
   }
   return rows;
@@ -302,13 +302,14 @@ function endGame(won = false) {
 function togglePause() {
   if (gameOver || inMenu) return;
   paused = !paused;
+  resetPauseInput();
   if (!paused) {
     overlay.classList.add('hidden');
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    showOverlay('PAUSA', '');
+    showOverlay('PAUSA', '', { pause: true });
   }
 }
 
@@ -339,13 +340,15 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = startLevel();
+  baseLevel = startLevel();
+  level = baseLevel;
   paused = false;
   gameOver = false;
   dropInterval = dropSpeed(level);
   dropAccum = 0;
   holdType = null;
   holdUsed = false;
+  resetPauseInput();
   resetScoring();
   resetEffects();
   setupMode();
@@ -364,8 +367,13 @@ function init() {
 document.addEventListener('keydown', e => {
   if (inMenu) return;
   if (picker) { handlePickerKey(e); return; }
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) handlePauseKey(e.code);
+    return;
+  }
   if (paused || gameOver) return;
+  if (e.code === 'Space') e.preventDefault(); // rejected repeats must not scroll the page either
+  if (!acceptKey(e)) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) {
@@ -387,7 +395,6 @@ document.addEventListener('keydown', e => {
       tryRotate();
       break;
     case 'Space':
-      e.preventDefault();
       hardDrop();
       break;
     case 'KeyC':
@@ -398,6 +405,7 @@ document.addEventListener('keydown', e => {
       break;
     case 'KeyE':
       if (!e.repeat && !e.ctrlKey && !e.metaKey) openPicker();
+      if (picker) resetPauseInput();
       break;
   }
   updateHUD();
