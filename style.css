@@ -245,6 +245,28 @@ kbd {
   letter-spacing: 0;
 }
 
+.level-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.level-stepper span {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#pause-controls ul {
+  align-items: center;
+}
+
 /* ---- Challenge HUD ---- */
 #challenge-name {
   font-size: 12px;

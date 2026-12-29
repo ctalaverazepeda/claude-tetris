@@ -12,8 +12,10 @@ const FIXED_LAYOUT = [
   '.###..###.',
   '###.##.###',
 ];
+const MAX_START_LEVEL = 10; // drop speed bottoms out right after this
 
 let mode = 'classic', challenge = null, inMenu = false;
+let nextStartLevel = 1, gameStartLevel = 1;
 let elapsed = 0, garbageTimer = 0, lockedCells = [];
 
 const CHALLENGES = [
@@ -64,6 +66,11 @@ const menuBtn = document.getElementById('menu-btn');
 const challengeEl = document.getElementById('challenge');
 const challengeNameEl = document.getElementById('challenge-name');
 const challengeStatusEl = document.getElementById('challenge-status');
+const pauseMenuEl = document.getElementById('pause-menu');
+const pauseControlsEl = document.getElementById('pause-controls');
+const startLevelEl = document.getElementById('start-level');
+const levelDownBtn = document.getElementById('level-down');
+const levelUpBtn = document.getElementById('level-up');
 
 function clock(ms) {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -71,7 +78,12 @@ function clock(ms) {
 }
 
 function startLevel() {
-  return challenge?.startLevel ?? 1;
+  return gameStartLevel;
+}
+
+// Called by init(), so changing the selector never affects the game in progress.
+function lockStartLevel() {
+  gameStartLevel = challenge ? challenge.startLevel ?? 1 : nextStartLevel;
 }
 
 function rotationReversed() {
@@ -142,14 +154,38 @@ function boardAlpha(row, col) {
   return Math.max(0, Math.min(1, 1 - (elapsed - cell.at - INVISIBLE_DELAY) / INVISIBLE_FADE));
 }
 
-function showOverlay(title, text, { menu = false, won = false, picker = false } = {}) {
+function showOverlay(title, text, { menu = false, won = false, picker = false, pause = false, controls = false } = {}) {
   overlayTitle.textContent = title;
   overlayTitle.classList.toggle('accent', menu || won || picker);
   overlayScore.textContent = text;
   menuEl.classList.toggle('hidden', !menu);
   pickerEl.classList.toggle('hidden', !picker);
-  actionsEl.classList.toggle('hidden', menu || picker);
+  pauseMenuEl.classList.toggle('hidden', !pause);
+  pauseControlsEl.classList.toggle('hidden', !controls);
+  actionsEl.classList.toggle('hidden', menu || picker || pause || controls);
   overlay.classList.remove('hidden');
+}
+
+function showPauseMenu() {
+  updateStartLevel(0);
+  showOverlay('PAUSA', '', { pause: true });
+}
+
+function showPauseControls() {
+  showOverlay('CONTROLES', 'Esc para volver', { controls: true });
+}
+
+function updateStartLevel(step) {
+  nextStartLevel = Math.min(MAX_START_LEVEL, Math.max(1, nextStartLevel + step));
+  startLevelEl.textContent = nextStartLevel;
+  levelDownBtn.disabled = nextStartLevel === 1;
+  levelUpBtn.disabled = nextStartLevel === MAX_START_LEVEL;
+}
+
+// Escape goes back from the controls list; otherwise P and Escape toggle the pause.
+function handlePauseKey(e) {
+  if (e.code === 'Escape' && paused && !pauseControlsEl.classList.contains('hidden')) showPauseMenu();
+  else togglePause();
 }
 
 function showMenu() {
@@ -191,3 +227,21 @@ menuBtn.addEventListener('click', () => {
   menuBtn.blur();
   showMenu();
 });
+
+function onPauseButton(id, onClick) {
+  const button = document.getElementById(id);
+  button.addEventListener('click', () => {
+    button.blur();
+    onClick();
+  });
+}
+
+onPauseButton('resume-btn', () => togglePause());
+onPauseButton('pause-restart-btn', () => init());
+onPauseButton('show-controls-btn', showPauseControls);
+onPauseButton('controls-back-btn', showPauseMenu);
+onPauseButton('pause-menu-btn', showMenu);
+levelDownBtn.addEventListener('click', () => updateStartLevel(-1));
+levelUpBtn.addEventListener('click', () => updateStartLevel(1));
+// the side panel stays the single source of the key list
+pauseControlsEl.querySelector('ul').innerHTML = document.querySelector('.panel .controls ul').innerHTML;
