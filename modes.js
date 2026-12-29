@@ -154,7 +154,7 @@ function boardAlpha(row, col) {
   return Math.max(0, Math.min(1, 1 - (elapsed - cell.at - INVISIBLE_DELAY) / INVISIBLE_FADE));
 }
 
-function showOverlay(title, text, { menu = false, won = false, picker = false, pause = false, controls = false } = {}) {
+function showOverlay(title, text, { menu = false, won = false, picker = false, pause = false, controls = false, finished = false } = {}) {
   overlayTitle.textContent = title;
   overlayTitle.classList.toggle('accent', menu || won || picker);
   overlayScore.textContent = text;
@@ -163,6 +163,7 @@ function showOverlay(title, text, { menu = false, won = false, picker = false, p
   pauseMenuEl.classList.toggle('hidden', !pause);
   pauseControlsEl.classList.toggle('hidden', !controls);
   actionsEl.classList.toggle('hidden', menu || picker || pause || controls);
+  showRecords(menu || finished, finished);
   overlay.classList.remove('hidden');
 }
 

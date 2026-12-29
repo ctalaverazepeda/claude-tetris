@@ -50,6 +50,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Habilidades** (solo en Extra): las líneas cargan una barra de energía que se gasta en una de cuatro ayudas.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Récords locales**: top 5 con nombre, mejor combo y máximo de líneas.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
 
 ---
@@ -133,6 +134,12 @@ En el modo Extra cada línea suma un 10 % de energía. Con la barra llena, `E` p
 2. **Cambiar pieza**: sustituye la actual por una de las 7 estándar.
 3. **Ralentizar**: la caída es 2,5 veces más lenta durante 10 s.
 4. **Deshacer** la última colocación.
+
+---
+
+## Récords
+
+Se guardan en `localStorage` y se muestran en el menú de inicio y al terminar la partida. Hay una sola tabla para todos los modos. Si la puntuación entra en el top 5, se resalta y se puede escribir un nombre. **Borrar récords** vacía la tabla, el mejor combo y el máximo de líneas.
 
 ---
 
@@ -234,6 +241,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── powerups.js     # Power-ups del modo Extra
 ├── abilities.js    # Energía y habilidades del modo Extra
 ├── scoring.js      # Puntuación, combos y bonus
+├── records.js      # Tabla de récords local
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos
 └── README.md

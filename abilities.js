@@ -57,7 +57,7 @@ function takeSnapshot() {
     board: board.map(row => [...row]),
     type: current.type,
     queue: [...queue],
-    holdType, holdUsed, lines, level, dropInterval, combo, backToBack, powerLines, freezeLeft,
+    holdType, holdUsed, lines, level, dropInterval, combo, maxCombo, backToBack, powerLines, freezeLeft,
     score: score - (current.dropPoints ?? 0),
   };
 }
@@ -145,7 +145,7 @@ function undo() {
   snapshot = null;
   board = s.board;
   queue = s.queue;
-  ({ holdType, holdUsed, score, lines, level, dropInterval, combo, backToBack, powerLines, freezeLeft } = s);
+  ({ holdType, holdUsed, score, lines, level, dropInterval, combo, maxCombo, backToBack, powerLines, freezeLeft } = s);
   current = makePiece(s.type);
   dropAccum = 0;
   resetEffects();
