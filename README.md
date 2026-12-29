@@ -93,7 +93,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` o `Esc` | Pausar / reanudar               |
 | `C` o `Shift` | Reservar / intercambiar pieza |
 | `E`       | Usar habilidad (modo Extra, barra llena) |
 

@@ -24,6 +24,7 @@ let gridColor = '#22222e';
 
 let board, current, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let holdType, holdUsed;
+let waitForFreshPress = false; // ignores auto-repeat from keys held while a menu was open
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -304,11 +305,12 @@ function togglePause() {
   paused = !paused;
   if (!paused) {
     overlay.classList.add('hidden');
+    waitForFreshPress = true;
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    showOverlay('PAUSA', '');
+    showPauseMenu();
   }
 }
 
@@ -339,9 +341,11 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
+  lockStartLevel();
   level = startLevel();
   paused = false;
   gameOver = false;
+  waitForFreshPress = true;
   dropInterval = dropSpeed(level);
   dropAccum = 0;
   holdType = null;
@@ -364,8 +368,13 @@ function init() {
 document.addEventListener('keydown', e => {
   if (inMenu) return;
   if (picker) { handlePickerKey(e); return; }
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) handlePauseKey(e);
+    return;
+  }
   if (paused || gameOver) return;
+  if (!e.repeat) waitForFreshPress = false;
+  else if (waitForFreshPress) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) {

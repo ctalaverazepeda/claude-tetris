@@ -77,7 +77,7 @@
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>C</kbd><kbd>Shift</kbd> reservar</li>
             <li><kbd>E</kbd> habilidad</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd><kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
       </aside>
@@ -93,6 +93,23 @@
           <div id="challenge-list" class="menu"></div>
         </div>
         <div id="picker" class="menu hidden"></div>
+        <div id="pause-menu" class="menu hidden">
+          <button id="resume-btn" type="button">Reanudar</button>
+          <button id="pause-restart-btn" type="button">Reiniciar</button>
+          <button id="show-controls-btn" type="button">Ver controles</button>
+          <span class="label">NIVEL INICIAL</span>
+          <div class="level-stepper">
+            <button id="level-down" type="button" aria-label="Bajar nivel inicial">−</button>
+            <span id="start-level" aria-live="polite">1</span>
+            <button id="level-up" type="button" aria-label="Subir nivel inicial">+</button>
+          </div>
+          <span class="hint">Próxima partida · Clásico y Extra</span>
+          <button id="pause-menu-btn" type="button">Menú principal</button>
+        </div>
+        <div id="pause-controls" class="menu controls hidden">
+          <ul></ul>
+          <button id="controls-back-btn" type="button">Volver</button>
+        </div>
         <div id="overlay-actions" class="overlay-actions">
           <button id="restart-btn" type="button">Reiniciar</button>
           <button id="menu-btn" type="button">Menú</button>
