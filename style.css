@@ -296,3 +296,85 @@ kbd {
 .toolbar button:hover {
   border-color: var(--accent);
 }
+
+/* ---- Skins (after the theme variables, so Neon wins in both themes) ---- */
+.skin-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#skin-select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toolbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  border-color: var(--border);
+}
+
+[data-skin="neon"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #e6f7ff;
+  --accent: #00f0ff;
+  --accent-hover: #7af8ff;
+  --accent-glow: rgba(0, 240, 255, 0.8);
+  --surface: #000000;
+  --border: #1d3b55;
+  --label: #6f86b8;
+  --muted: #9fb0d0;
+  --kbd-bg: #080814;
+  --kbd-border: #2a4a6a;
+  --kbd-text: #bfe9ff;
+  --overlay-bg: rgba(0, 0, 0, 0.8);
+  --board-shadow: rgba(0, 240, 255, 0.25);
+  --grid: #12122a;
+  --danger: #ff3355;
+  --on-accent: #000000;
+}
+
+[data-skin="pastel"] {
+  --bg: #1d1c2a;
+  --accent: #b9b4f5;
+  --accent-hover: #d3cffc;
+  --accent-glow: rgba(185, 180, 245, 0.35);
+  --surface: #272638;
+  --border: #3d3b56;
+  --grid: #323147;
+  --on-accent: #1d1c2a;
+}
+
+[data-theme="light"][data-skin="pastel"] {
+  --bg: #f9f3f8;
+  --accent: #6a58b8;
+  --accent-hover: #554499;
+  --accent-glow: rgba(106, 88, 184, 0.25);
+  --surface: #fffdfe;
+  --border: #e2d5e6;
+  --grid: #efe7f1;
+  --on-accent: #ffffff;
+}
+
+[data-skin="pastel"] :is(#board, #next-canvas, #hold-canvas, #upcoming-canvas) {
+  border-radius: 10px;
+}
+
+[data-skin="pixel"] :is(#board, #next-canvas, #hold-canvas, #upcoming-canvas) {
+  border-width: 2px;
+  border-radius: 0;
+}
+
+[data-skin="pixel"] .game-title {
+  font-family: 'Courier New', Courier, monospace;
+  text-shadow: 3px 3px 0 var(--border);
+}
