@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `records.js`, `effects.js`, `modes.js`, `pieces.js`, `powerups.js`, `abilities.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
+Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `records.js`, `effects.js`, `modes.js`, `pieces.js`, `skins.js`, `powerups.js`, `abilities.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
 
 ## Commands
 
@@ -18,6 +18,7 @@ There is no build, lint or test tooling. Changes are verified by playing the gam
 Classic scripts (not modules) sharing global scope. `game.js` holds the core, is loaded last and starts the app with `showMenu()`; `init()` starts a game. Feature files load before it and must only read its constants inside functions.
 
 - `pieces.js`: `COLORS`, `PIECES`, `makePiece()` and the `queue` of upcoming piece types (`queue[0]` is NEXT).
+- `skins.js`: `SKINS` (palette, `draw`, background, grid, icon ink) and `applySkin()`. `drawBlock()` draws cells through the active `skin`; every palette must cover all `COLORS` indexes.
 - `powerups.js`: 1×1 power-up pieces (`lockPiece()` applies them instead of `merge()`), freeze timer and `isRowComplete()` (wildcard rule).
 - `abilities.js`: energy bar, picker (it sets `paused` and takes all keys) and four abilities. New per-game state that a lock changes must be added to `takeSnapshot()` and `undo()`.
 - `scoring.js`: `scoreLock()` owns line points, combo, T-spin, back-to-back and Perfect Clear.

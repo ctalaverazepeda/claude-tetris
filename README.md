@@ -52,6 +52,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Récords locales**: top 5 con nombre, mejor combo y máximo de líneas.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
+- **Skins**: Retro, Neon, Pastel and Pixel art, selectable from the top-right corner without reloading. The choice is saved in `localStorage`.
 
 ---
 
@@ -238,6 +239,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── style.css       # Estilos del juego (dark theme)
 ├── game.js         # Núcleo: tablero, bucle y controles
 ├── pieces.js       # Piezas, colores y cola de siguientes
+├── skins.js        # Visual skins: palettes and cell drawing
 ├── powerups.js     # Power-ups del modo Extra
 ├── abilities.js    # Energía y habilidades del modo Extra
 ├── scoring.js      # Puntuación, combos y bonus
