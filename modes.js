@@ -149,11 +149,13 @@ function showOverlay(title, text, { menu = false, won = false, picker = false } 
   menuEl.classList.toggle('hidden', !menu);
   pickerEl.classList.toggle('hidden', !picker);
   actionsEl.classList.toggle('hidden', menu || picker);
+  showRecords(menu || (gameOver && !picker));
   overlay.classList.remove('hidden');
 }
 
 function showMenu() {
   cancelAnimationFrame(animId);
+  closeRecord();
   inMenu = true;
   showOverlay('MODO DE JUEGO', '', { menu: true });
 }

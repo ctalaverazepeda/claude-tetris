@@ -48,6 +48,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Piezas especiales** (solo en Extra): `+`, `U`, `Y` y `3×3` hueca aparecen de vez en cuando (10 %); un Tetris premia con una pieza `1×1`.
 - **Power-ups** (solo en Extra): cada 5 líneas llega una pieza especial de 1×1.
 - **Habilidades** (solo en Extra): las líneas cargan una barra de energía que se gasta en una de cuatro ayudas.
+- **Récords locales**: Top 5 compartido por todos los modos, con nombre de jugador, mejor combo y máximo de líneas (ver [Récords](#récords)).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
@@ -96,6 +97,16 @@ Después abre `http://localhost:8000` en el navegador.
 | `P`       | Pausar / reanudar                 |
 | `C` o `Shift` | Reservar / intercambiar pieza |
 | `E`       | Usar habilidad (modo Extra, barra llena) |
+
+---
+
+## Récords
+
+El Top 5 se guarda en `localStorage` y es común a todos los modos; cada entrada indica el modo y las líneas. Se muestra junto al menú de inicio y junto a la pantalla de fin de partida.
+
+- Si la puntuación (mayor que 0) entra en el Top 5, la fila se resalta y puedes escribir tu nombre (máximo 12 caracteres) y pulsar `Enter` o **Guardar**. Si pulsas **Reiniciar** o **Menú** sin guardar, el récord se conserva con el nombre escrito, o `Jugador`.
+- Debajo aparecen el mejor combo y el máximo de líneas, que se actualizan al terminar cada partida. Las partidas abandonadas no cuentan.
+- **Borrar récords** vacía la tabla y las estadísticas; pide un segundo clic para confirmar.
 
 ---
 
@@ -187,6 +198,10 @@ Destello de las filas limpiadas, textos de bonus sobre el tablero y sonidos gene
 
 Menú de inicio, datos de cada desafío y sus temporizadores, que avanzan desde el bucle y se detienen en pausa.
 
+### 7. `records.js`
+
+Tabla de récords: la carga y guarda en `localStorage`, la pinta junto al overlay y gestiona el campo del nombre.
+
 ### Flujo del juego
 
 ```
@@ -236,6 +251,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos
+├── records.js      # Récords locales
 └── README.md
 ```
 
