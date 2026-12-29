@@ -159,6 +159,7 @@ function lockPiece() {
     const perfect = rows.length > 0 && board.every(row => row.every(v => v === 0));
     const result = scoreLock(rows.length, tSpin, perfect, lockLevel);
     points = result.points;
+    gameBestCombo = Math.max(gameBestCombo, combo);
     labels.push(...result.labels);
   }
   score += points;
@@ -295,6 +296,7 @@ function endGame(won = false) {
   gameOver = true;
   cancelAnimationFrame(animId);
   draw();
+  recordGame();
   const name = challenge ? `${challenge.name} · ` : '';
   showOverlay(won ? '¡COMPLETADO!' : 'GAME OVER', `${name}Puntuación: ${score.toLocaleString()}`, { won });
 }
@@ -336,6 +338,8 @@ function loop(ts) {
 }
 
 function init() {
+  closeRecord();
+  resetGameRecord();
   board = createBoard();
   score = 0;
   lines = 0;

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `effects.js`, `modes.js`, `pieces.js`, `powerups.js`, `abilities.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
+Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `effects.js`, `modes.js`, `pieces.js`, `powerups.js`, `abilities.js`, `records.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
 
 ## Commands
 
@@ -22,6 +22,7 @@ Classic scripts (not modules) sharing global scope. `game.js` holds the core, is
 - `abilities.js`: energy bar, picker (it sets `paused` and takes all keys) and four abilities. New per-game state that a lock changes must be added to `takeSnapshot()` and `undo()`.
 - `scoring.js`: `scoreLock()` owns line points, combo, T-spin, back-to-back and Perfect Clear.
 - `effects.js`: row flash, popups (timed by `updateEffects(dt)` from `loop()`) and Web Audio sounds.
+- `records.js`: Top 5 and best stats in `localStorage` (`records`, `playerName`), shown in `#records` beside the overlay box. `endGame()` calls `recordGame()`; `init()` and `showMenu()` call `closeRecord()`. A qualifying score is stored at once and renamed later. Games abandoned midway are not recorded.
 - `modes.js`: start menu, overlay and challenge objects (`setup`, `tick`, `isWon`, `isLost`, `status`). Timers accumulate in `tickMode(dt)`; never use `setTimeout`.
 
 - **Color index is the shared key.** A piece type (1-7 standard, 8-12 Extra only) indexes both `PIECES` and `COLORS` (13 garbage and 14 wildcard have no piece; 15-19 are power-ups), and the same number fills the cells of the piece matrix and of `board` (`0` = empty). Adding or changing a piece means keeping all of these aligned.

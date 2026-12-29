@@ -98,6 +98,18 @@
           <button id="menu-btn" type="button">Menú</button>
         </div>
       </div>
+      <div id="records" class="records hidden">
+        <span class="label">RÉCORDS · TOP 5</span>
+        <form id="record-form" class="hidden">
+          <p>¡NUEVO RÉCORD!</p>
+          <input id="record-name" type="text" maxlength="12" placeholder="Jugador" aria-label="Nombre del jugador" autocomplete="off" />
+          <button type="submit">Guardar</button>
+        </form>
+        <ol id="records-list"></ol>
+        <p id="records-empty">Sin récords todavía</p>
+        <p id="records-stats"></p>
+        <button id="records-reset" type="button">Borrar récords</button>
+      </div>
     </div>
     </div>
   </div>
@@ -106,6 +118,7 @@
   <script src="powerups.js"></script>
   <script src="scoring.js"></script>
   <script src="effects.js"></script>
+  <script src="records.js"></script>
   <script src="modes.js"></script>
   <script src="abilities.js"></script>
   <script src="game.js"></script>

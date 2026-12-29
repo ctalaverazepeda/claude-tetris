@@ -245,6 +245,117 @@ kbd {
   letter-spacing: 0;
 }
 
+/* ---- Records (beside the overlay box) ---- */
+.records {
+  width: 250px;
+  margin-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+#record-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+#record-form p {
+  width: 100%;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+#record-name {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  user-select: text;
+}
+
+.records button {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.records button:hover {
+  background: var(--accent-hover);
+}
+
+#records-reset {
+  align-self: center;
+}
+
+#records-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#records-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: left;
+}
+
+#records-list li.highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.record-who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+.record-who small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.record-score {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+#records-empty,
+#records-stats {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 /* ---- Challenge HUD ---- */
 #challenge-name {
   font-size: 12px;
