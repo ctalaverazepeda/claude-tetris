@@ -180,6 +180,7 @@ function addMenuButton(container, label, detail, onClick) {
 }
 
 addMenuButton(document.getElementById('mode-list'), 'Clásico', '', () => startGame('classic'));
+addMenuButton(document.getElementById('mode-list'), 'Extra', 'Piezas especiales', () => startGame('extra'));
 for (const c of CHALLENGES) {
   addMenuButton(document.getElementById('challenge-list'), c.name, c.goal, () => startGame('challenge', c.id));
 }

@@ -44,7 +44,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Combos**: limpiar líneas con piezas consecutivas multiplica los puntos (x2, x3, x4…).
 - **Bonus** por T-spin, Tetris o T-spin encadenados (_back-to-back_) y tablero limpio (_Perfect Clear_).
 - **Efectos** visuales y sonoros, con botón para silenciar (se guarda en `localStorage`).
-- **Menú de inicio** con modo Clásico y cinco **desafíos**.
+- **Menú de inicio** con modo Clásico, modo **Extra** y cinco **desafíos**.
+- **Piezas especiales** (solo en Extra): `+`, `U`, `Y` y `3×3` hueca aparecen de vez en cuando (10 %); un Tetris premia con una pieza `1×1`.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
@@ -128,7 +129,7 @@ Aporta el aspecto visual con estética _dark / retro arcade_: fondo oscuro, tipo
 
 Contiene toda la lógica del juego. A grandes rasgos:
 
-- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–7) que identifica la pieza.
+- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–13) que identifica la pieza o el bloque.
 - **Piezas**: definidas como matrices cuadradas. Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
 - **Detección de colisiones** (`collide`): comprueba que ninguna celda de la pieza salga del tablero ni se solape con bloques ya fijados.
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
@@ -165,8 +166,8 @@ showMenu() → startGame() → init()
 
 init()
   ├─ createBoard()                  → matriz vacía
-  ├─ next = randomPiece()
-  ├─ spawn()                        → mueve next a current y genera nueva next
+  ├─ resetQueue()                   → cola de 5 piezas
+  ├─ spawn()                        → saca la primera de la cola a current
   └─ requestAnimationFrame(loop)
         ↓
    loop(timestamp)
@@ -200,7 +201,8 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Núcleo: tablero, piezas, bucle y controles
+├── game.js         # Núcleo: tablero, bucle y controles
+├── pieces.js       # Piezas, colores y cola de siguientes
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos
@@ -211,14 +213,14 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 
 ## Personalización
 
-Algunos parámetros fáciles de tunear en `game.js` (`LINE_SCORES` está en `scoring.js`):
+Algunos parámetros fáciles de tunear en `game.js` (`COLORS` está en `pieces.js` y `LINE_SCORES` en `scoring.js`):
 
 | Constante      | Significado                              | Por defecto           |
 | -------------- | ---------------------------------------- | --------------------- |
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 7 colores             |
+| `COLORS`       | Paleta de colores por tipo de pieza      | 13 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `effects.js`, `modes.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
+Browser Tetris in vanilla JavaScript and HTML5 Canvas (`index.html`, `style.css`, `game.js`, `scoring.js`, `effects.js`, `modes.js`, `pieces.js`). No dependencies, no `package.json`, no build step. The existing README and UI strings are in Spanish.
 
 ## Commands
 
@@ -17,11 +17,12 @@ There is no build, lint or test tooling. Changes are verified by playing the gam
 
 Classic scripts (not modules) sharing global scope. `game.js` holds the core, is loaded last and starts the app with `showMenu()`; `init()` starts a game. Feature files load before it and must only read its constants inside functions.
 
+- `pieces.js`: `COLORS`, `PIECES`, `makePiece()` and the `queue` of upcoming piece types (`queue[0]` is NEXT).
 - `scoring.js`: `scoreLock()` owns line points, combo, T-spin, back-to-back and Perfect Clear.
 - `effects.js`: row flash, popups (timed by `updateEffects(dt)` from `loop()`) and Web Audio sounds.
 - `modes.js`: start menu, overlay and challenge objects (`setup`, `tick`, `isWon`, `isLost`, `status`). Timers accumulate in `tickMode(dt)`; never use `setTimeout`.
 
-- **Color index is the shared key.** A piece type (1-7) indexes both `PIECES` and `COLORS`, and the same number fills the cells of the piece matrix and of `board` (`0` = empty). Adding or changing a piece means keeping all of these aligned.
+- **Color index is the shared key.** A piece type (1-7 standard, 8-12 Extra only) indexes both `PIECES` and `COLORS` (13 is garbage and has no piece), and the same number fills the cells of the piece matrix and of `board` (`0` = empty). Adding or changing a piece means keeping all of these aligned.
 - **Collision is the single rule check.** Movement, rotation (with horizontal wall kicks in `tryRotate`), gravity, ghost piece and game-over detection all go through `collide(shape, x, y)`.
 - **Piece lifecycle:** `lockPiece()` → `isTSpin()` → `merge()` → `clearLines()` → `scoreLock()` → `spawn()`; `spawn()` calls `endGame()` if the new piece already collides.
 - **T-spin flag:** `current.rotated` is set by `tryRotate()` and must be cleared by any code that moves the piece.

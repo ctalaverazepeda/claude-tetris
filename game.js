@@ -3,31 +3,7 @@
 const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
-const GARBAGE = 13; // cell index of garbage and fixed blocks
 const MAX_DT = 100; // a hidden tab must not consume challenge time
-
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#90caf9', // J - pale blue
-  '#ffb74d', // L - orange
-];
-COLORS[GARBAGE] = '#8d93a5';
-
-const PIECES = [
-  null,
-  [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
-  [[2,2],[2,2]],                               // O
-  [[0,3,0],[3,3,3],[0,0,0]],                  // T
-  [[0,4,4],[4,4,0],[0,0,0]],                  // S
-  [[5,5,0],[0,5,5],[0,0,0]],                  // Z
-  [[6,0,0],[6,6,6],[0,0,0]],                  // J
-  [[0,0,7],[7,7,7],[0,0,0]],                  // L
-];
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -46,20 +22,11 @@ const themeBtn = document.getElementById('theme-toggle');
 
 let gridColor = '#22222e';
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let holdType, holdUsed;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
-}
-
-function makePiece(type) {
-  const shape = PIECES[type].map(row => [...row]);
-  return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
-}
-
-function randomPiece() {
-  return makePiece(Math.floor(Math.random() * 7) + 1);
 }
 
 function collide(shape, ox, oy) {
@@ -186,6 +153,7 @@ function lockPiece() {
   updateHUD();
   if (finishChallenge()) return;
   holdUsed = false;
+  awardPieces(rows.length);
   spawn();
   drawHold();
 }
@@ -207,8 +175,7 @@ function holdPiece() {
 }
 
 function spawn() {
-  current = next;
-  next = randomPiece();
+  current = makePiece(takeType());
   if (collide(current.shape, current.x, current.y)) {
     endGame();
   }
@@ -291,7 +258,7 @@ function drawPreview(context, type) {
 }
 
 function drawNext() {
-  drawPreview(nextCtx, next.type);
+  drawPreview(nextCtx, queue[0]);
 }
 
 function drawHold() {
@@ -356,7 +323,7 @@ function init() {
   resetEffects();
   setupMode();
   lastTime = performance.now();
-  next = randomPiece();
+  resetQueue();
   spawn();
   drawHold();
   updateHUD();
