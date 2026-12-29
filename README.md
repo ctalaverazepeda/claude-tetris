@@ -50,6 +50,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Habilidades** (solo en Extra): las líneas cargan una barra de energía que se gasta en una de cuatro ayudas.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Skins**: Retro, Neon, Pastel y Pixel art, elegibles en la esquina superior derecha sin recargar. La elección se guarda en `localStorage`. Neon siempre es oscura, así que desactiva el botón de tema mientras está activa.
 - **Tema claro/oscuro** con un botón en la esquina superior derecha. Por defecto es oscuro y la elección se guarda en `localStorage`.
 
 ---
@@ -96,6 +97,8 @@ Después abre `http://localhost:8000` en el navegador.
 | `P`       | Pausar / reanudar                 |
 | `C` o `Shift` | Reservar / intercambiar pieza |
 | `E`       | Usar habilidad (modo Extra, barra llena) |
+
+El selector **Skin** cambia la apariencia con el ratón o el teclado; mientras tiene el foco, las teclas no llegan al juego (`Esc`, `Espacio`, `P`, `C`, `E` o `X` lo sueltan).
 
 ---
 
@@ -187,6 +190,10 @@ Destello de las filas limpiadas, textos de bonus sobre el tablero y sonidos gene
 
 Menú de inicio, datos de cada desafío y sus temporizadores, que avanzan desde el bucle y se detienen en pausa.
 
+### 7. `skins.js`
+
+Paleta y función de dibujo de cada skin. Los colores de la skin Retro son los de `COLORS`; Neon y Pixel art dibujan cada bloque una sola vez en un canvas oculto y luego lo copian.
+
 ### Flujo del juego
 
 ```
@@ -236,6 +243,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── scoring.js      # Puntuación, combos y bonus
 ├── effects.js      # Efectos visuales y sonido
 ├── modes.js        # Menú y desafíos
+├── skins.js        # Skins: paletas y dibujo de cada bloque
 └── README.md
 ```
 
@@ -250,7 +258,7 @@ Algunos parámetros fáciles de tunear en `game.js` (`COLORS` está en `pieces.j
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 19 colores            |
+| `COLORS`       | Paleta de colores por tipo de pieza (skin Retro; las demás en `SKINS`, `skins.js`) | 19 colores |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

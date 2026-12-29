@@ -205,16 +205,11 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  skin.draw(context, x * size, y * size, skin.colors[colorIndex], size);
   if (BLOCK_ICONS[colorIndex]) {
     context.save();
-    context.fillStyle = '#fff';
+    context.fillStyle = skin.iconColor ?? '#fff';
     context.font = `${size * 0.6}px system-ui, sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
@@ -411,11 +406,19 @@ function applyTheme(theme, persist) {
   themeBtn.textContent = light ? '☾ Oscuro' : '☀ Claro';
   themeBtn.setAttribute('aria-pressed', String(light));
   themeBtn.setAttribute('aria-label', light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
-  gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
   if (persist) {
     try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
   }
-  if (current) draw(); // refresca el canvas aunque el juego esté en pausa o terminado
+  refreshCanvases();
+}
+
+// Redraws every canvas after a theme or skin change, also in the menu, in pause and after game over.
+function refreshCanvases() {
+  gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
+  if (!current) return;
+  draw();
+  drawNext();
+  drawHold();
 }
 
 themeBtn.addEventListener('click', () => {
@@ -425,5 +428,6 @@ themeBtn.addEventListener('click', () => {
 });
 
 applyTheme(document.documentElement.getAttribute('data-theme'), false);
+applySkin(document.documentElement.getAttribute('data-skin'), false);
 
 showMenu();
